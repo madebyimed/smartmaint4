@@ -43,6 +43,11 @@ def niveau_depuis_score(score: float) -> int:
     return max(1, min(5, niveau))
 
 
+def ecart_affiche(cible: int, score: float) -> float:
+    """Écart entre la cible et le score affiché (arrondi), pour que score + écart = cible à l'écran."""
+    return max(0.0, arrondi_1(cible - arrondi_1(score)))
+
+
 def format_fr(valeur: float) -> str:
     """Score au format français, une décimale : 2.7 -> « 2,7 »."""
     return f"{arrondi_1(valeur):.1f}".replace(".", ",")
@@ -114,7 +119,7 @@ def evaluer(reponses: dict, cible: int = CIBLE_PAR_DEFAUT) -> dict:
             "score_affiche": arrondi_1(score),
             "niveau": niveau,
             "libelle": R.NIVEAUX[niveau],
-            "ecart": arrondi_1(cible - score),
+            "ecart": ecart_affiche(cible, score),
         })
 
     questions = []

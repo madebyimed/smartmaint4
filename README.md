@@ -1,23 +1,27 @@
 # SmartMaint 4.0
 
-Outil d'évaluation de la maturité et de la préparation des entreprises industrielles à la transition vers la **maintenance prédictive intelligente**. Démonstrateur académique (niveau Master).
+Outil d'évaluation de la maturité et de la préparation des entreprises industrielles à la transition vers la **maintenance prédictive intelligente**. Démonstrateur académique (niveau Master), version 2.
 
-L'outil évalue la situation actuelle (15 questions, 5 dimensions), calcule un score de préparation et un niveau de maturité, analyse les écarts au niveau visé, propose des recommandations sourcées et une feuille de route à court, moyen et long terme.
+Le parcours compte six étapes : informations sur l'entreprise, présentation de l'évaluation, questionnaire (20 questions, 5 dimensions), résultats et analyse des écarts, recommandations et feuille de route, rapport PDF téléchargeable.
 
-> SmartMaint 4.0 est un outil d'aide à la décision. Il ne prédit pas les pannes et ne remplace pas un audit. Le questionnaire est une adaptation opérationnelle simplifiée d'un cadre existant de maturité et de préparation à l'Industrie 4.0 pour la maintenance (Liyanage & Onyeme, 2023) ; il n'est pas validé en entreprise. Aucune donnée n'est conservée après la session.
+> Outil d'aide à la décision : il ne prédit pas les pannes et ne remplace pas un audit. Les réponses ne sont conservées que pendant la session.
 
 ## Contenu du dossier
 
 | Fichier | Rôle |
 |---|---|
-| `app.py` | Interface Streamlit (8 pages) |
-| `referentiel.py` | Contenu validé : dimensions, questions, descripteurs, 60 recommandations, références |
+| `app.py` | Interface Streamlit : accueil et six écrans |
+| `ui.py` | Identité visuelle et composants (en-tête, barre de progression, cartes, pied de page) |
+| `referentiel.py` | Contenu validé : 5 dimensions, 20 questions, descripteurs, aides, 80 recommandations, références |
 | `scoring.py` | Calculs : scores, niveaux, écarts, priorités, feuille de route |
-| `rapport.py` | Graphique radar, exports CSV et rapport HTML imprimable |
+| `graphiques.py` | Graphique radar (écran et rapport) |
+| `rapport_pdf.py` | Rapport PDF (10 sections) |
 | `cas_fictifs.py` | Deux entreprises fictives de démonstration (résultats simulés) |
-| `tests/` | Tests automatiques (calculs, contenu, exports, interface) |
+| `static/` | Police Space Grotesk pour l'interface et icône de l'onglet |
+| `assets/fonts/` | Police Space Grotesk pour le rapport PDF (licence OFL, fichier `OFL.txt`) |
+| `.streamlit/config.toml` | Thème (couleurs, police, coins arrondis) |
+| `tests/` | Tests automatiques (calculs, contenu, interface, rapport PDF) |
 | `requirements.txt` | Bibliothèques nécessaires |
-| `.streamlit/config.toml` | Thème de l'interface |
 
 ## Lancer l'application sur son ordinateur
 
@@ -33,15 +37,15 @@ L'application s'ouvre dans le navigateur à l'adresse http://localhost:8501.
 ## Lancer les tests
 
 ```bash
-pip install pytest
+pip install pytest pypdf
 python -m pytest
 ```
 
 ## Méthode de calcul (résumé)
 
-- Score d'une question : 1 à 5 ; score d'une dimension : moyenne de ses 3 questions ; score global : moyenne des 5 dimensions (pondération égale, choix de conception).
+- Score d'une question : 1 à 5 ; score d'une dimension : moyenne de ses 4 questions ; score global : moyenne des 5 dimensions (pondération égale).
 - Niveau : score arrondi à une décimale, puis à l'entier le plus proche (1 Initial, 2 Basique, 3 Intermédiaire, 4 Avancé, 5 Intelligent / Optimisé).
 - Écart = niveau cible − niveau de la question ; priorité haute si l'écart est d'au moins 2, moyenne s'il est de 1.
 - Feuille de route : 1re étape de chaque question à court terme (0–6 mois), 2e à moyen terme (6–18 mois), suivantes à long terme (18–36 mois).
 
-Le détail de la méthode, ses limites et les références figurent dans la page « Méthodologie » de l'application.
+Outil réalisé à des fins académiques ; il ne s'agit pas d'un produit fini ; Made with precision by Imed

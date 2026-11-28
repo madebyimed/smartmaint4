@@ -1,4 +1,4 @@
-"""Tests du moteur de calcul : règles validées et résultats des cas fictifs (M1)."""
+"""Tests du moteur de calcul : règles validées et résultats des cas fictifs (refonte v2, 20 questions)."""
 
 import pytest
 
@@ -63,7 +63,7 @@ def test_questions_manquantes_ordre():
     assert S.questions_manquantes({}) == [q["id"] for q in R.QUESTIONS]
 
 
-# --- Cas fictifs (résultats validés en M1) -------------------------------------
+# --- Cas fictifs (résultats de la refonte v2, 28/11/2026) ---------------------
 
 def _resume(reponses):
     ev = S.evaluer(reponses, 4)
@@ -73,35 +73,34 @@ def _resume(reponses):
 def test_cas_a_scores():
     dims, glob = _resume(A)
     assert dims == [
-        (1.3, "Initial"), (2.7, "Intermédiaire"), (1.7, "Basique"),
-        (1.7, "Basique"), (1.7, "Basique"),
+        (1.3, "Initial"), (2.5, "Intermédiaire"), (1.8, "Basique"),
+        (1.8, "Basique"), (2.0, "Basique"),
     ]
-    assert glob["score_affiche"] == 1.8
+    assert glob["score_affiche"] == 1.9
     assert glob["libelle"] == "Basique"
 
 
 def test_cas_b_scores():
     dims, glob = _resume(B)
     assert dims == [
-        (2.7, "Intermédiaire"), (3.3, "Intermédiaire"), (2.3, "Basique"),
-        (3.7, "Avancé"), (2.7, "Intermédiaire"),
+        (2.8, "Intermédiaire"), (3.3, "Intermédiaire"), (2.3, "Basique"),
+        (3.8, "Avancé"), (2.8, "Intermédiaire"),
     ]
-    assert glob["score_affiche"] == 2.9
+    assert glob["score_affiche"] == 3.0
     assert glob["libelle"] == "Intermédiaire"
 
 
-def test_score_global_egal_moyenne_des_15_reponses():
-    # Pondération égale : moyenne des dimensions = moyenne des 15 réponses.
-    assert S.score_global(A) == pytest.approx(sum(A.values()) / 15)
+def test_score_global_egal_moyenne_des_20_reponses():
+    # Pondération égale et 4 questions par dimension : moyenne des dimensions = moyenne des 20 réponses.
+    assert S.score_global(A) == pytest.approx(sum(A.values()) / 20)
 
 
 def test_cas_a_priorites():
     ev = S.evaluer(A, 4)
     hautes = [q["id"] for q in ev["questions"] if q["priorite"] == S.PRIORITE_HAUTE]
     moyennes = [q["id"] for q in ev["questions"] if q["priorite"] == S.PRIORITE_MOYENNE]
-    assert hautes == ["Q1", "Q2", "Q3", "Q4", "Q7", "Q8", "Q9", "Q10",
-                      "Q11", "Q12", "Q13", "Q14", "Q15"]
-    assert moyennes == ["Q5", "Q6"]
+    assert hautes == [f"Q{i}" for i in range(1, 21) if i not in (6, 7)]
+    assert moyennes == ["Q6", "Q7"]
 
 
 def test_cas_b_priorites():
@@ -109,25 +108,26 @@ def test_cas_b_priorites():
     par_priorite = {}
     for q in ev["questions"]:
         par_priorite.setdefault(q["priorite"], []).append(q["id"])
-    assert par_priorite[S.PRIORITE_HAUTE] == ["Q3", "Q8", "Q9", "Q15"]
-    assert par_priorite[S.PRIORITE_MOYENNE] == ["Q1", "Q2", "Q4", "Q6", "Q7", "Q12", "Q13", "Q14"]
-    assert par_priorite[S.PRIORITE_ATTEINT] == ["Q5", "Q10", "Q11"]
+    assert par_priorite[S.PRIORITE_HAUTE] == ["Q3", "Q10", "Q11", "Q12", "Q20"]
+    assert par_priorite[S.PRIORITE_MOYENNE] == ["Q1", "Q2", "Q4", "Q5", "Q7", "Q8", "Q9",
+                                                "Q16", "Q17", "Q18", "Q19"]
+    assert par_priorite[S.PRIORITE_ATTEINT] == ["Q6", "Q13", "Q14", "Q15"]
 
 
 def test_cas_a_feuille_de_route():
     route = S.feuille_de_route(A, 4)
-    assert S.synthese_feuille_de_route(route) == {"court": 15, "moyen": 13, "long": 5, "total": 33}
+    assert S.synthese_feuille_de_route(route) == {"court": 20, "moyen": 18, "long": 5, "total": 43}
     premiers = [e["question_id"] for e in route["court"] if e["a_lancer_en_premier"]]
-    assert premiers == ["Q1", "Q2", "Q3", "Q4", "Q7"]
+    assert premiers == ["Q1", "Q2", "Q3", "Q4", "Q5"]
     # Les deux priorités moyennes ferment la liste de court terme.
-    assert [e["question_id"] for e in route["court"][-2:]] == ["Q5", "Q6"]
+    assert [e["question_id"] for e in route["court"][-2:]] == ["Q6", "Q7"]
 
 
 def test_cas_b_feuille_de_route():
     route = S.feuille_de_route(B, 4)
-    assert S.synthese_feuille_de_route(route) == {"court": 12, "moyen": 4, "long": 0, "total": 16}
-    assert [e["question_id"] for e in route["court"][:4]] == ["Q3", "Q8", "Q9", "Q15"]
-    assert [e["question_id"] for e in route["moyen"]] == ["Q3", "Q8", "Q9", "Q15"]
+    assert S.synthese_feuille_de_route(route) == {"court": 16, "moyen": 5, "long": 0, "total": 21}
+    assert [e["question_id"] for e in route["court"][:5]] == ["Q3", "Q10", "Q11", "Q12", "Q20"]
+    assert [e["question_id"] for e in route["moyen"]] == ["Q3", "Q10", "Q11", "Q12", "Q20"]
 
 
 # --- Règles générales de la feuille de route -----------------------------------
@@ -149,9 +149,9 @@ def test_aucune_action_si_cible_atteinte():
 
 def test_cible_3_ecart_negatif_atteint():
     ev = S.evaluer(B, 3)
-    q10 = next(q for q in ev["questions"] if q["id"] == "Q10")
-    assert q10["ecart"] == -1
-    assert q10["priorite"] == S.PRIORITE_ATTEINT
+    q6 = next(q for q in ev["questions"] if q["id"] == "Q6")
+    assert q6["ecart"] == -1
+    assert q6["priorite"] == S.PRIORITE_ATTEINT
 
 
 def test_nombre_total_d_actions_egal_somme_des_ecarts():
@@ -167,3 +167,10 @@ def test_au_plus_cinq_actions_a_lancer_en_premier():
         marquees = [e for h in route.values() for e in h if e["a_lancer_en_premier"]]
         assert len(marquees) == min(5, len(route["court"]))
         assert all(e["horizon"] == "court" for e in marquees)
+
+
+def test_ecart_affiche_coherent_avec_le_score_affiche():
+    # Score 1,25 affiché « 1,3 » : l'écart affiché vaut 4 − 1,3 = 2,7 (et non 2,8).
+    assert S.ecart_affiche(4, 1.25) == 2.7
+    assert S.ecart_affiche(4, 1.85) == 2.1
+    assert S.ecart_affiche(3, 3.75) == 0.0

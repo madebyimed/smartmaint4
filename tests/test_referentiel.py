@@ -10,10 +10,10 @@ def _citations(texte_sources):
     return [s.strip() for s in texte_sources.split(";") if s.strip()]
 
 
-def test_cinq_dimensions_de_trois_questions():
+def test_cinq_dimensions_de_quatre_questions():
     assert [d["id"] for d in R.DIMENSIONS] == ["D1", "D2", "D3", "D4", "D5"]
-    assert all(len(d["questions"]) == 3 for d in R.DIMENSIONS)
-    assert [q["id"] for q in R.QUESTIONS] == [f"Q{i}" for i in range(1, 16)]
+    assert all(len(d["questions"]) == 4 for d in R.DIMENSIONS)
+    assert [q["id"] for q in R.QUESTIONS] == [f"Q{i}" for i in range(1, 21)]
 
 
 def test_cinq_descripteurs_et_quatre_actions_par_question():
@@ -25,8 +25,8 @@ def test_cinq_descripteurs_et_quatre_actions_par_question():
             assert texte.strip() and source.strip(), q["id"]
 
 
-def test_soixante_actions():
-    assert sum(len(q["actions"]) for q in R.QUESTIONS) == 60
+def test_quatre_vingts_actions():
+    assert sum(len(q["actions"]) for q in R.QUESTIONS) == 80
 
 
 def test_chaque_source_figure_dans_les_references():

@@ -1,7 +1,7 @@
 """Référentiel de contenu de SmartMaint 4.0.
 
 Contenu validé : Milestone 0 (cadre d'évaluation) et M1 (recommandations,
-cas fictifs), Discussion 4, 27/11/2026. Ce fichier ne contient que des données :
+cas fictifs), Discussion 4, 27/11/2026 ; refonte v2 (20 questions), 28/11/2026. Ce fichier ne contient que des données :
 les calculs sont dans scoring.py, l'interface dans app.py.
 
 Cadre de référence : adaptation opérationnelle simplifiée de
@@ -21,6 +21,11 @@ FORMULATION_CADRE = (
     "et de préparation à l'Industrie 4.0 pour la maintenance "
     "(Liyanage & Onyeme, 2023), développée pour le démonstrateur académique "
     "SmartMaint 4.0."
+)
+
+MENTION_PIED_DE_PAGE = (
+    "Outil réalisé à des fins académiques ; il ne s'agit pas d'un produit fini ; "
+    "Made with precision by Imed"
 )
 
 AVERTISSEMENT = (
@@ -54,6 +59,17 @@ INTERPRETATION_NIVEAUX = {
 # Correspondance indicative avec l'échelle d'origine (0 à 4) de Liyanage & Onyeme (2023).
 CORRESPONDANCE_ECHELLE_ORIGINE = {1: "0", 2: "1", 3: "2", 4: "3", 5: "4"}
 
+CONSIGNE = (
+    "Répondez aux questions en vous basant sur la situation actuelle de votre organisation. "
+    "L'objectif est d'obtenir une évaluation réaliste de votre niveau de préparation, et non "
+    "de décrire une situation idéale."
+)
+
+TEXTE_REEVALUATION = (
+    "Afin de suivre l'évolution de votre maturité industrielle, une nouvelle évaluation est "
+    "recommandée tous les 6 à 12 mois."
+)
+
 REGLE_DE_REPONSE = (
     "Choisissez le descripteur le plus proche de la situation actuelle. "
     "En cas d'hésitation entre deux niveaux, retenez le niveau inférieur."
@@ -79,19 +95,26 @@ AMELIORATION_CONTINUE = (
 
 # ---------------------------------------------------------------------------
 # Dimensions, questions, descripteurs et recommandations
+# Refonte v2 (28/11/2026) : 20 questions, 4 par dimension.
 # Les actions sont indexées par le niveau de départ n (passage n → n+1).
+# « aide » : texte court affiché dans l'infobulle « ? » de la question (ou None).
+# « origine », « justification », « references » et les sources des actions
+# servent à la traçabilité (rapport académique) : ils ne sont pas affichés.
 # ---------------------------------------------------------------------------
+
+AIDE_GMAO = "GMAO : logiciel de gestion de la maintenance (demandes, ordres de travail, historique, pièces)."
 
 DIMENSIONS = [
     {
         "id": "D1",
         "nom": "Organisation",
+        "resume": "Stratégie, soutien de la direction, pilotage et partenariats.",
         "nom_court": "Organisation",
         "origine": "Organisation",
         "definition": (
             "Capacité de l'entreprise à orienter, soutenir et piloter la transition : "
             "stratégie et objectifs de maintenance, engagement de la direction et "
-            "ressources, organisation du projet de transformation."
+            "ressources, pilotage interne du projet, partenariats externes."
         ),
         "justification": (
             "Hoffmann & Lasch (2025) relèvent des freins organisationnels (maintenance "
@@ -100,8 +123,12 @@ DIMENSIONS = [
             "pluridisciplinaires, projets « phares », évaluation économique). Onyeme & "
             "Liyanage (2024) classent les contraintes budgétaires au 1er rang des freins "
             "et le manque de soutien de la direction au 3e. Kans et al. (2026) signalent "
-            "l'intégration stratégique comme un défi ; Bokrantz et al. (2020) font de "
-            "l'intégration interne et externe des dimensions de la Smart Maintenance."
+            "l'intégration stratégique comme un défi. Q4 reprend la sous-dimension "
+            "« partnership » du modèle d'origine : Bokrantz et al. (2020) font de "
+            "l'intégration externe une dimension de la Smart Maintenance, et Hoffmann & "
+            "Lasch (2025) citent comme facteurs externes de succès le transfert de "
+            "technologie depuis la recherche, la coopération académique et la "
+            "coopération entre entreprises."
         ),
         "references": [
             "Liyanage & Onyeme, 2023", "Hoffmann & Lasch, 2025", "Onyeme & Liyanage, 2024",
@@ -112,9 +139,10 @@ DIMENSIONS = [
                 "id": "Q1",
                 "titre": "Stratégie et objectifs",
                 "texte": (
-                    "La maintenance dispose-t-elle d'une stratégie formalisée, avec des "
-                    "objectifs mesurables qui intègrent la transition numérique ?"
+                    "Comment sont définis la stratégie et les objectifs de la maintenance, "
+                    "y compris pour la transition numérique ?"
                 ),
+                "aide": None,
                 "origine": "strategy delivery, governance",
                 "descripteurs": {
                     1: "Pas de stratégie ; gestion au jour le jour.",
@@ -137,10 +165,8 @@ DIMENSIONS = [
             {
                 "id": "Q2",
                 "titre": "Soutien de la direction et ressources",
-                "texte": (
-                    "La direction soutient-elle concrètement la transition "
-                    "(sponsor, budget, temps alloué) ?"
-                ),
+                "texte": "Comment la direction soutient-elle la transition vers la maintenance prédictive ?",
+                "aide": None,
                 "origine": "leadership, finance",
                 "descripteurs": {
                     1: "Sujet absent des priorités de la direction.",
@@ -163,16 +189,14 @@ DIMENSIONS = [
             {
                 "id": "Q3",
                 "titre": "Pilotage de la transformation",
-                "texte": (
-                    "La transition est-elle planifiée et pilotée comme un projet "
-                    "(feuille de route, équipe, partenaires) ?"
-                ),
-                "origine": "communication, liaison, partnership",
+                "texte": "Comment la transition vers la maintenance prédictive est-elle organisée et pilotée ?",
+                "aide": None,
+                "origine": "communication, liaison",
                 "descripteurs": {
                     1: "Aucune démarche engagée.",
                     2: "Initiatives individuelles, sans plan.",
                     3: "Projet pilote avec un responsable et un calendrier.",
-                    4: "Feuille de route ; équipe pluridisciplinaire ; partenaires externes.",
+                    4: "Feuille de route formalisée ; équipe pluridisciplinaire (maintenance, production, informatique).",
                     5: "Extension progressive après les pilotes ; retours d'expérience capitalisés.",
                 },
                 "actions": {
@@ -180,10 +204,37 @@ DIMENSIONS = [
                         "Liyanage & Onyeme, 2023"),
                     2: ("Lancer un projet pilote avec un responsable, un calendrier et des critères de réussite.",
                         "Hoffmann & Lasch, 2025"),
-                    3: ("Formaliser la feuille de route ; former une équipe maintenance–production–informatique ; associer des partenaires externes.",
+                    3: ("Formaliser la feuille de route ; former une équipe maintenance–production–informatique.",
                         "Hoffmann & Lasch, 2025 ; Bokrantz et al., 2020"),
                     4: ("Étendre les solutions validées ; capitaliser les retours d'expérience ; réévaluer régulièrement.",
                         "Liyanage & Onyeme, 2023"),
+                },
+            },
+            {
+                "id": "Q4",
+                "titre": "Partenariats externes",
+                "texte": (
+                    "Comment l'entreprise s'appuie-t-elle sur des partenaires externes "
+                    "(fournisseurs, intégrateurs, écoles, centres techniques) pour sa transition ?"
+                ),
+                "aide": None,
+                "origine": "partnership",
+                "descripteurs": {
+                    1: "Aucun partenaire ; pas de veille sur les solutions.",
+                    2: "Contacts ponctuels avec des fournisseurs, au cas par cas.",
+                    3: "Un partenaire accompagne un premier projet.",
+                    4: "Partenaires choisis selon la feuille de route, avec des rôles et des objectifs définis.",
+                    5: "Partenariats durables : projets communs avec la recherche et échanges avec d'autres entreprises.",
+                },
+                "actions": {
+                    1: ("Faire une veille sur les solutions existantes et rencontrer quelques fournisseurs (capteurs, GMAO).",
+                        "Hoffmann & Lasch, 2025"),
+                    2: ("Choisir un fournisseur ou un intégrateur pour accompagner le projet pilote.",
+                        "Hoffmann & Lasch, 2025"),
+                    3: ("Définir les partenaires nécessaires à la feuille de route et fixer avec chacun des rôles et des objectifs.",
+                        "Bokrantz et al., 2020"),
+                    4: ("Engager des projets communs avec une école ou un centre de recherche ; échanger avec d'autres entreprises.",
+                        "Hoffmann & Lasch, 2025"),
                 },
             },
         ],
@@ -191,36 +242,44 @@ DIMENSIONS = [
     {
         "id": "D2",
         "nom": "Processus, opérations et maintenance",
+        "resume": "Criticité, politique de maintenance, interventions et analyse des défaillances.",
         "nom_court": "Processus",
         "origine": "Process, Operations and Maintenance",
         "definition": (
             "Maturité des pratiques de maintenance : hiérarchisation des équipements, "
-            "politique préventive et conditionnelle, organisation du processus "
-            "d'intervention."
+            "politique préventive et conditionnelle, organisation des interventions, "
+            "analyse des défaillances et amélioration continue."
         ),
         "justification": (
-            "Selon Tiddens et al. (2018), la première étape de toute mise en œuvre est "
-            "de choisir les bons candidats, en tenant compte de la faisabilité technique, "
-            "économique et organisationnelle ; Hoffmann & Lasch (2025) recommandent un "
-            "usage ciblé sur les systèmes critiques et l'IEC 60300-3-11 encadre la "
-            "démarche RCM. Les niveaux de Q5 suivent la hiérarchie de la NF EN 13306 "
+            "Selon Tiddens et al. (2018), la sélection des candidats au prédictif commence "
+            "par un filtrage sur la fréquence et l'impact des défaillances, puis examine "
+            "la faisabilité technique et économique ; Hoffmann & Lasch (2025) recommandent "
+            "un usage ciblé sur les systèmes critiques et l'IEC 60300-3-11 encadre la "
+            "démarche RCM. Les niveaux de Q6 suivent la hiérarchie de la NF EN 13306 "
             "(corrective, systématique, conditionnelle, prévisionnelle). Tiddens et al. "
-            "(2022) font de la prise de décision un élément de la mise en œuvre ; "
-            "Onyeme & Liyanage (2024) classent parmi les freins la mauvaise exécution "
-            "des plans de maintenance et l'absence de procédures."
+            "(2022) font de la prise de décision un élément de la mise en œuvre ; Onyeme & "
+            "Liyanage (2024) classent parmi les freins la mauvaise exécution des plans de "
+            "maintenance et l'absence de procédures. Q8 reprend la sous-dimension "
+            "« Continuous Improvement » : l'AMDEC (IEC 60812:2018) formalise l'analyse des "
+            "modes de défaillance, et Hoffmann & Lasch (2025) citent la base de "
+            "connaissances et la documentation des défauts parmi les facteurs de succès."
         ),
         "references": [
             "Liyanage & Onyeme, 2023", "Tiddens et al., 2018", "Tiddens et al., 2022",
-            "Hoffmann & Lasch, 2025", "IEC, 2009", "AFNOR, 2018", "Onyeme & Liyanage, 2024",
+            "Hoffmann & Lasch, 2025", "IEC, 2009", "IEC, 2018", "AFNOR, 2018",
+            "Onyeme & Liyanage, 2024", "Bokrantz et al., 2020",
         ],
         "questions": [
             {
-                "id": "Q4",
+                "id": "Q5",
                 "titre": "Criticité des équipements",
                 "texte": (
-                    "Les équipements sont-ils classés selon leur criticité (sécurité, "
-                    "production, qualité, coûts), et ce classement oriente-t-il la "
-                    "stratégie de maintenance ?"
+                    "Comment les équipements sont-ils hiérarchisés selon leur criticité "
+                    "(sécurité, production, qualité, coûts) ?"
+                ),
+                "aide": (
+                    "RCM (maintenance basée sur la fiabilité) : méthode qui choisit la stratégie de "
+                    "maintenance de chaque équipement selon ses défaillances possibles et leurs conséquences."
                 ),
                 "origine": "Equipment and Process Readiness",
                 "descripteurs": {
@@ -242,14 +301,18 @@ DIMENSIONS = [
                 },
             },
             {
-                "id": "Q5",
+                "id": "Q6",
                 "titre": "Politique préventive et conditionnelle",
                 "texte": "Qu'est-ce qui déclenche principalement les interventions de maintenance ?",
+                "aide": (
+                    "Préventif systématique : intervention à date ou à compteur fixe. "
+                    "Maintenance conditionnelle : intervention déclenchée par l'état mesuré de l'équipement."
+                ),
                 "origine": "Measurement and CM Techniques",
                 "descripteurs": {
                     1: "La panne (correctif dominant).",
-                    2: "Préventif systématique sur quelques équipements.",
-                    3: "Plans préventifs formalisés et inspections d'état périodiques.",
+                    2: "Le calendrier ou les compteurs, sur quelques équipements (préventif systématique).",
+                    3: "Des plans préventifs formalisés, complétés par des inspections d'état périodiques.",
                     4: "L'état mesuré (seuils) sur les équipements critiques.",
                     5: "La prévision de la dégradation ; stratégie différenciée selon la criticité.",
                 },
@@ -265,29 +328,55 @@ DIMENSIONS = [
                 },
             },
             {
-                "id": "Q6",
-                "titre": "Organisation du processus de maintenance",
-                "texte": (
-                    "Comment sont organisés la planification, l'exécution et le retour "
-                    "d'expérience des interventions ?"
-                ),
-                "origine": "Continuous Improvement, Services Integration",
+                "id": "Q7",
+                "titre": "Organisation des interventions",
+                "texte": "Comment les interventions de maintenance sont-elles planifiées, réalisées et enregistrées ?",
+                "aide": None,
+                "origine": "Services Integration",
                 "descripteurs": {
                     1: "Interventions non planifiées, peu documentées.",
                     2: "Planification à court terme ; documentation partielle.",
                     3: "Processus formalisé : demandes, ordres de travail, historique.",
-                    4: "Coordination avec la production ; analyses de causes ; retour d'expérience régulier.",
-                    5: "Chaîne intégrée alerte → ordre de travail → planification ; amélioration fondée sur les données.",
+                    4: "Ordonnancement coordonné avec la production ; procédures pour les interventions courantes.",
+                    5: "Chaîne intégrée : l'alerte crée l'ordre de travail, planifié selon la production et les pièces disponibles.",
                 },
                 "actions": {
                     1: ("Planifier les interventions à la semaine et consigner chacune (équipement, cause, action).",
                         "Onyeme & Liyanage, 2024"),
                     2: ("Formaliser les demandes, les ordres de travail, les procédures et l'historique par équipement.",
                         "Onyeme & Liyanage, 2024"),
-                    3: ("Coordonner l'ordonnancement avec la production ; analyser les causes des pannes répétitives.",
-                        "Bokrantz et al., 2020"),
-                    4: ("Relier alertes, ordres de travail et planification ; piloter l'amélioration par les données.",
+                    3: ("Coordonner l'ordonnancement avec la production ; rédiger des procédures pour les interventions courantes.",
+                        "Bokrantz et al., 2020 ; Onyeme & Liyanage, 2024"),
+                    4: ("Relier alertes, ordres de travail et planification.",
                         "Tiddens et al., 2022"),
+                },
+            },
+            {
+                "id": "Q8",
+                "titre": "Analyse des défaillances et amélioration continue",
+                "texte": "Comment les défaillances sont-elles analysées pour éviter qu'elles se reproduisent ?",
+                "aide": (
+                    "AMDEC : analyse des modes de défaillance, de leurs effets et de leur criticité. "
+                    "Elle recense comment un équipement peut tomber en panne et avec quelles conséquences, "
+                    "pour prioriser les actions."
+                ),
+                "origine": "Continuous Improvement",
+                "descripteurs": {
+                    1: "Les pannes sont réparées sans analyse.",
+                    2: "Analyse informelle des pannes les plus graves.",
+                    3: "Analyse des causes formalisée pour les pannes importantes ; historique des défaillances exploité.",
+                    4: "AMDEC sur les équipements critiques : modes de défaillance, causes et symptômes documentés ; actions suivies.",
+                    5: "Connaissance des défaillances mise à jour avec les données ; elle guide le choix des mesures et des modèles de prédiction.",
+                },
+                "actions": {
+                    1: ("Faire un point après chaque panne grave : cause probable, coût, durée d'arrêt.",
+                        "Tiddens et al., 2018"),
+                    2: ("Formaliser l'analyse des causes des pannes importantes ; tenir l'historique des défaillances par équipement.",
+                        "Tiddens et al., 2018"),
+                    3: ("Réaliser une AMDEC sur les équipements critiques : modes de défaillance, causes, symptômes et actions.",
+                        "IEC, 2018"),
+                    4: ("Mettre à jour la base de connaissances des défaillances avec les données ; s'en servir pour choisir les mesures et fixer les seuils.",
+                        "Hoffmann & Lasch, 2025"),
                 },
             },
         ],
@@ -295,11 +384,13 @@ DIMENSIONS = [
     {
         "id": "D3",
         "nom": "Personnes",
+        "resume": "Compétences, formation et adhésion des équipes.",
         "nom_court": "Personnes",
         "origine": "People",
         "definition": (
-            "Capacité humaine de l'entreprise : compétences disponibles, dispositifs "
-            "pour les développer, adhésion des équipes au changement."
+            "Capacité humaine de l'entreprise : compétences en surveillance d'état, "
+            "compétences numériques et d'analyse de données, dispositifs pour les "
+            "développer, adhésion des équipes au changement."
         ),
         "justification": (
             "Bokrantz et al. (2020) font du capital humain l'une des quatre dimensions de "
@@ -308,7 +399,9 @@ DIMENSIONS = [
             "quelques experts, et recommandent formation et communication. Onyeme & "
             "Liyanage (2024) classent le manque de compétences au 4e rang des freins et "
             "proposent des programmes de formation et de sensibilisation. Kans et al. "
-            "(2026) notent que les facteurs humains restent les moins bien compris."
+            "(2026) notent que les facteurs humains restent les moins bien compris. Q9 et "
+            "Q10 séparent les compétences de surveillance d'état et les compétences "
+            "numériques et d'analyse de données, qui peuvent progresser indépendamment."
         ),
         "references": [
             "Liyanage & Onyeme, 2023", "Bokrantz et al., 2020", "Hoffmann & Lasch, 2025",
@@ -316,45 +409,72 @@ DIMENSIONS = [
         ],
         "questions": [
             {
-                "id": "Q7",
-                "titre": "Compétences disponibles",
+                "id": "Q9",
+                "titre": "Compétences en surveillance d'état",
                 "texte": (
-                    "Les équipes disposent-elles des compétences nécessaires (surveillance "
-                    "d'état, outils numériques, analyse de données) ?"
+                    "Quelles compétences les équipes maîtrisent-elles en surveillance d'état "
+                    "(mesure et interprétation) ?"
+                ),
+                "aide": (
+                    "Surveillance d'état : suivi de l'état d'un équipement par des mesures "
+                    "(vibrations, températures, analyse d'huile…). "
+                    "Thermographie : mesure des températures par caméra infrarouge."
                 ),
                 "origine": "Knowledge, Skills and Competence Availability",
                 "descripteurs": {
-                    1: "Compétences traditionnelles uniquement.",
-                    2: "Quelques personnes maîtrisent un outil ou une technique de mesure.",
-                    3: "Surveillance d'état maîtrisée en interne ; analyse de données limitée.",
-                    4: "Surveillance d'état et analyse de données en interne ; référents identifiés.",
-                    5: "Équipe pluridisciplinaire maîtrisant l'analyse avancée et son usage pour décider.",
+                    1: "Compétences de maintenance traditionnelles uniquement (mécanique, électricité).",
+                    2: "Une ou deux personnes savent utiliser un appareil de mesure (vibrations, thermographie).",
+                    3: "Plusieurs techniques de mesure maîtrisées en interne ; interprétation des cas simples.",
+                    4: "Référents capables de diagnostiquer les défauts à partir des mesures.",
+                    5: "Expertise interne complète : choix des techniques, diagnostic et transmission du savoir-faire.",
                 },
                 "actions": {
                     1: ("Faire l'inventaire des compétences ; former 1 ou 2 personnes à une technique de mesure.",
                         "Bokrantz et al., 2020"),
-                    2: ("Maîtriser en interne au moins une technique de surveillance d'état.",
+                    2: ("Maîtriser en interne plusieurs techniques de mesure (vibrations, thermographie, analyse d'huile).",
                         "Hoffmann & Lasch, 2025"),
-                    3: ("Développer les compétences en analyse de données ; désigner des référents fiabilité et données.",
+                    3: ("Former des référents au diagnostic des défauts à partir des mesures.",
+                        "Onyeme & Liyanage, 2024"),
+                    4: ("Organiser la transmission du savoir-faire des experts ; maintenir l'expertise sur toutes les techniques utilisées.",
+                        "Hoffmann & Lasch, 2025"),
+                },
+            },
+            {
+                "id": "Q10",
+                "titre": "Compétences numériques et en analyse de données",
+                "texte": "Quelles compétences les équipes maîtrisent-elles en outils numériques et en analyse de données ?",
+                "aide": AIDE_GMAO,
+                "origine": "Knowledge, Skills and Competence Availability",
+                "descripteurs": {
+                    1: "Usage très limité des outils numériques.",
+                    2: "Outils de base (tableur, GMAO) maîtrisés par quelques personnes.",
+                    3: "Outils numériques utilisés par toute l'équipe ; analyses simples (indicateurs, graphiques).",
+                    4: "Référents « données » capables d'analyses de tendance et statistiques.",
+                    5: "Équipe pluridisciplinaire maîtrisant l'analyse avancée et son usage pour décider.",
+                },
+                "actions": {
+                    1: ("Former quelques personnes aux outils de base (tableur, GMAO).",
+                        "Onyeme & Liyanage, 2024"),
+                    2: ("Étendre l'usage des outils numériques à toute l'équipe ; former aux analyses simples (indicateurs, graphiques).",
+                        "Onyeme & Liyanage, 2024"),
+                    3: ("Développer les compétences en analyse de données ; désigner des référents « données ».",
                         "Kans et al., 2026"),
                     4: ("Constituer une équipe pluridisciplinaire maîtrisant l'analyse avancée.",
                         "Carvalho et al., 2019 ; Bokrantz et al., 2020"),
                 },
             },
             {
-                "id": "Q8",
+                "id": "Q11",
                 "titre": "Développement des compétences",
-                "texte": (
-                    "Existe-t-il une démarche structurée pour développer les compétences "
-                    "liées à la maintenance 4.0 ?"
-                ),
+                "texte": "Comment les compétences liées à la maintenance 4.0 sont-elles développées ?",
+                "aide": None,
                 "origine": "Implementation Support",
                 "descripteurs": {
                     1: "Aucune formation sur ces sujets.",
                     2: "Formations ponctuelles, à l'initiative individuelle.",
                     3: "Plan de formation annuel incluant ces thèmes.",
                     4: "Plan de compétences par poste, aligné sur la feuille de route.",
-                    5: "Apprentissage continu : formation, partage, partenariats académiques.",
+                    5: "Apprentissage continu : formation, partage de connaissances, évaluation régulière des compétences.",
                 },
                 "actions": {
                     1: ("Proposer une sensibilisation à la maintenance 4.0 aux techniciens volontaires.",
@@ -363,23 +483,21 @@ DIMENSIONS = [
                         "Onyeme & Liyanage, 2024"),
                     3: ("Établir un plan de compétences par poste, aligné sur la feuille de route.",
                         "Onyeme & Liyanage, 2024"),
-                    4: ("Organiser l'apprentissage continu : partage de connaissances, partenariats académiques, évaluation des compétences.",
+                    4: ("Organiser l'apprentissage continu : partage de connaissances, évaluation régulière des compétences.",
                         "Hoffmann & Lasch, 2025"),
                 },
             },
             {
-                "id": "Q9",
+                "id": "Q12",
                 "titre": "Culture et adhésion au changement",
-                "texte": (
-                    "Les équipes sont-elles informées des enjeux et associées à la "
-                    "transformation ?"
-                ),
+                "texte": "Comment les équipes sont-elles informées et associées à la transformation ?",
+                "aide": None,
                 "origine": "Culture of Change",
                 "descripteurs": {
-                    1: "Réticence ; savoir-faire détenu par quelques experts.",
+                    1: "Réticence au changement ; faible intérêt pour le sujet.",
                     2: "Information ponctuelle ; faible implication.",
                     3: "Communication régulière ; volontaires associés aux essais.",
-                    4: "Équipes associées à la conception et aux tests ; savoir-faire documenté.",
+                    4: "Équipes associées à la conception et aux tests des solutions.",
                     5: "Culture de la décision fondée sur les données ; équipes force de proposition.",
                 },
                 "actions": {
@@ -387,7 +505,7 @@ DIMENSIONS = [
                         "Hoffmann & Lasch, 2025"),
                     2: ("Communiquer régulièrement sur l'avancement ; associer des volontaires aux essais.",
                         "Hoffmann & Lasch, 2025"),
-                    3: ("Associer les équipes aux tests ; documenter le savoir-faire des experts (base de connaissances des défauts).",
+                    3: ("Associer les équipes à la conception et aux tests des solutions.",
                         "Hoffmann & Lasch, 2025"),
                     4: ("Encourager la décision fondée sur les données ; valoriser les propositions des équipes.",
                         "Bokrantz et al., 2020"),
@@ -398,35 +516,45 @@ DIMENSIONS = [
     {
         "id": "D4",
         "nom": "Technologies de l'Industrie 4.0",
+        "resume": "Capteurs, données, détection des dérives, diagnostic et pronostic.",
         "nom_court": "Technologies 4.0",
         "origine": "IT/IT Solutions (Industry 4.0 Solutions)",
         "definition": (
             "Moyens techniques de la chaîne de la maintenance prédictive intelligente : "
             "acquisition des données d'état, systèmes et infrastructure de données, "
-            "capacité d'analyse."
+            "détection automatique des dérives, diagnostic et pronostic."
         ),
         "justification": (
-            "Les trois questions suivent la chaîne acquisition, traitement, décision de "
-            "Jardine et al. (2006). Q10 s'appuie sur Pech et al. (2021) pour les capteurs "
-            "intelligents et s'inspire des niveaux de PwC & Mainnovation (2018, source "
-            "professionnelle). Pour Q11, Hoffmann & Lasch (2025) citent comme freins la "
-            "sécurité informatique, la compatibilité des systèmes et la couverture "
-            "réseau. Pour Q12, Carvalho et al. (2019) montrent que la performance dépend "
-            "du choix de la méthode, ce qui suppose des données et des compétences ; "
-            "Bokrantz et al. (2020) font de la décision fondée sur les données une "
-            "dimension à part entière. Le choix des technologies retenues s'appuie aussi "
-            "sur Silvestri et al. (2020) et Zonta et al. (2020)."
+            "Les quatre questions suivent la chaîne de traitement de la norme ISO 13374-1 : "
+            "acquisition des données (Q13), traitement et stockage (Q14), détection d'état "
+            "(Q15), évaluation de l'état et pronostic (Q16) ; voir aussi la chaîne "
+            "acquisition, traitement, décision de Jardine et al. (2006). Q13 s'appuie sur "
+            "Pech et al. (2021) et s'inspire des niveaux de PwC & Mainnovation (2018, source "
+            "professionnelle). Pour Q14, Hoffmann & Lasch (2025) citent comme freins la "
+            "sécurité informatique, la compatibilité des systèmes et la couverture réseau. "
+            "Pour Q15, Pech et al. (2021) attribuent aux capteurs intelligents un diagnostic "
+            "automatique et décrivent des capteurs connectés qui émettent une alerte quand "
+            "l'équipement s'écarte des paramètres définis, y compris pour la qualité des "
+            "produits. Pour Q16, Carvalho et al. (2019) montrent que la performance dépend "
+            "du choix de la méthode ; Bokrantz et al. (2020) font de la décision fondée sur "
+            "les données une dimension à part entière. Le choix des technologies retenues "
+            "s'appuie aussi sur Silvestri et al. (2020) et Zonta et al. (2020)."
         ),
         "references": [
-            "Liyanage & Onyeme, 2023", "Jardine et al., 2006", "Pech et al., 2021",
+            "Liyanage & Onyeme, 2023", "ISO, 2003", "Jardine et al., 2006", "Pech et al., 2021",
             "PwC & Mainnovation, 2018", "Silvestri et al., 2020", "Zonta et al., 2020",
             "Carvalho et al., 2019", "Bokrantz et al., 2020", "Hoffmann & Lasch, 2025",
         ],
         "questions": [
             {
-                "id": "Q10",
+                "id": "Q13",
                 "titre": "Acquisition des données d'état",
                 "texte": "Comment l'état des équipements critiques est-il mesuré ?",
+                "aide": (
+                    "Thermographie : mesure des températures par caméra infrarouge. "
+                    "Analyse d'huile : analyse des lubrifiants pour détecter l'usure. "
+                    "IoT : capteurs connectés qui transmettent leurs mesures en continu."
+                ),
                 "origine": "Internet of Things, Measurement and CM Techniques",
                 "descripteurs": {
                     1: "Aucune mesure ; constat à la panne.",
@@ -447,13 +575,13 @@ DIMENSIONS = [
                 },
             },
             {
-                "id": "Q11",
+                "id": "Q14",
                 "titre": "Systèmes et infrastructure de données",
                 "texte": (
-                    "Les données de maintenance (historique, interventions, mesures) "
-                    "sont-elles enregistrées dans des systèmes numériques fiables, "
-                    "sécurisés et intégrés ?"
+                    "Comment les données de maintenance (historique, interventions, mesures) "
+                    "sont-elles enregistrées et gérées ?"
                 ),
+                "aide": AIDE_GMAO,
                 "origine": "Systems Integration, Cloud Technologies, Cyber Security",
                 "descripteurs": {
                     1: "Papier ou mémoire des techniciens.",
@@ -474,21 +602,59 @@ DIMENSIONS = [
                 },
             },
             {
-                "id": "Q12",
-                "titre": "Analyse des données",
-                "texte": "Comment les données sont-elles analysées pour appuyer les décisions de maintenance ?",
+                "id": "Q15",
+                "titre": "Détection automatique des dérives",
+                "texte": (
+                    "Comment les dérives des machines (dégradation de l'état, baisse de cadence "
+                    "ou de qualité) sont-elles détectées ?"
+                ),
+                "aide": (
+                    "Automate : automate programmable qui pilote la machine et enregistre ses données "
+                    "de fonctionnement (cadence, arrêts). Capteur intelligent : capteur qui traite "
+                    "lui-même ses mesures et signale les anomalies."
+                ),
+                "origine": "Internet of Things, Artificial Intelligence",
+                "descripteurs": {
+                    1: "À la panne, ou par hasard.",
+                    2: "Par les opérateurs ou les techniciens (bruit, chaleur, ralentissements), sans outil.",
+                    3: "Par comparaison manuelle des mesures ou des chiffres de production à des seuils, lors des relevés.",
+                    4: "Par des alarmes automatiques sur seuils, issues des capteurs ou des automates, sur les équipements critiques.",
+                    5: "Par des capteurs intelligents et une détection automatique des anomalies : tout écart au fonctionnement normal est signalé tôt aux équipes.",
+                },
+                "actions": {
+                    1: ("Former les opérateurs à repérer et signaler les signes de dérive (bruit, chaleur, ralentissements).",
+                        "Onyeme & Liyanage, 2024"),
+                    2: ("Fixer des seuils pour les mesures et les chiffres de production des équipements critiques ; les comparer à chaque relevé.",
+                        "Hoffmann & Lasch, 2025"),
+                    3: ("Configurer des alarmes automatiques sur seuils à partir des capteurs ou des automates des équipements critiques.",
+                        "ISO, 2003"),
+                    4: ("Déployer des capteurs intelligents et une détection automatique des anomalies, avec envoi des alertes aux équipes.",
+                        "Pech et al., 2021"),
+                },
+            },
+            {
+                "id": "Q16",
+                "titre": "Diagnostic et pronostic",
+                "texte": (
+                    "Comment les données sont-elles analysées pour diagnostiquer l'état des "
+                    "équipements et anticiper les pannes ?"
+                ),
+                "aide": (
+                    "Durée de vie résiduelle : temps de fonctionnement estimé avant la défaillance. "
+                    "Apprentissage automatique : méthodes qui apprennent à partir des données passées pour prévoir."
+                ),
                 "origine": "Big Data and Data Analytics, Artificial Intelligence",
                 "descripteurs": {
-                    1: "Aucune analyse.",
-                    2: "Analyses manuelles ponctuelles, après incident.",
-                    3: "Tableaux de bord et seuils d'alarme fixes.",
+                    1: "Aucune analyse des données.",
+                    2: "Consultation ponctuelle des mesures, sans méthode établie.",
+                    3: "Tableaux de bord de suivi des mesures et des indicateurs, consultés régulièrement.",
                     4: "Analyses de tendance et diagnostic statistique réguliers.",
                     5: "Modèles prédictifs (apprentissage automatique, durée de vie résiduelle) intégrés à la planification.",
                 },
                 "actions": {
-                    1: ("Analyser chaque panne importante : causes, coûts, durée d'arrêt.",
-                        "Bokrantz et al., 2020"),
-                    2: ("Mettre en place des tableaux de bord et des seuils d'alarme sur les mesures d'état.",
+                    1: ("Rassembler les mesures et l'historique des équipements critiques pour pouvoir les consulter.",
+                        "Jardine et al., 2006"),
+                    2: ("Mettre en place des tableaux de bord de suivi des mesures et des indicateurs.",
                         "Jardine et al., 2006"),
                     3: ("Analyser régulièrement les tendances pour diagnostiquer les dégradations.",
                         "Jardine et al., 2006"),
@@ -501,32 +667,39 @@ DIMENSIONS = [
     {
         "id": "D5",
         "nom": "Durabilité",
+        "resume": "Fiabilité, ressources, énergie et environnement.",
         "nom_court": "Durabilité",
         "origine": "Environmental Sustainability",
         "definition": (
             "Contribution de la maintenance à une performance durable : fiabilité et "
-            "efficacité des équipements et usage des ressources matérielles (volet "
-            "économique, extension de la dimension d'origine), impacts "
-            "environnementaux (volet environnemental, cœur de la dimension d'origine)."
+            "efficacité des équipements (extension de la dimension d'origine), usage des "
+            "ressources matérielles, énergie, prévention des atteintes à l'environnement."
         ),
         "justification": (
             "Franciosi et al. (2018) étudient le rôle de la maintenance dans une "
             "production durable dans le contexte de l'Industrie 4.0, un sujet encore peu "
-            "traité. Hoffmann & Lasch (2025) relèvent des gains qui correspondent aux "
-            "trois questions (disponibilité accrue, moins de remplacements, stocks "
-            "réduits, durée de vie prolongée, consommation d'énergie réduite, sécurité "
-            "de l'environnement) et citent l'absence d'indicateurs adaptés comme un frein."
+            "traité. Q18 à Q20 reprennent une à une les trois sous-dimensions d'origine "
+            "(Resource Conservation, Carbon Footprint, Preventive Environmental Damage) ; "
+            "Q17 est une extension propre à SmartMaint. Hoffmann & Lasch (2025) relèvent "
+            "des gains qui correspondent à ces questions (disponibilité accrue, moins de "
+            "remplacements, stocks réduits, durée de vie prolongée, consommation d'énergie "
+            "réduite, sécurité de l'environnement) et citent l'absence d'indicateurs adaptés "
+            "comme un frein. Pech et al. (2021) décrivent des capteurs de consommation "
+            "d'énergie utilisés pour la prévision et le diagnostic des défauts."
         ),
         "references": [
             "Liyanage & Onyeme, 2023", "Franciosi et al., 2018", "Hoffmann & Lasch, 2025",
+            "Pech et al., 2021",
         ],
         "questions": [
             {
-                "id": "Q13",
+                "id": "Q17",
                 "titre": "Fiabilité et efficacité",
-                "texte": (
-                    "La fiabilité et la disponibilité des équipements sont-elles mesurées "
-                    "par des indicateurs et utilisées pour s'améliorer ?"
+                "texte": "Comment la fiabilité et la disponibilité des équipements sont-elles mesurées et utilisées ?",
+                "aide": (
+                    "MTBF : temps moyen de bon fonctionnement entre deux pannes. "
+                    "MTTR : temps moyen de réparation. "
+                    "TRS : taux de rendement synthétique (disponibilité × performance × qualité)."
                 ),
                 "origine": "Extension du cadre d'origine (pas de sous-dimension environnementale correspondante)",
                 "descripteurs": {
@@ -548,19 +721,17 @@ DIMENSIONS = [
                 },
             },
             {
-                "id": "Q14",
+                "id": "Q18",
                 "titre": "Optimisation des ressources",
-                "texte": (
-                    "Les remplacements de composants et le stock de pièces sont-ils gérés "
-                    "pour tirer le meilleur parti de leur durée de vie ?"
-                ),
+                "texte": "Comment les remplacements de composants et le stock de pièces sont-ils gérés ?",
+                "aide": None,
                 "origine": "Resource Conservation",
                 "descripteurs": {
                     1: "Remplacement après la panne ; stock non maîtrisé.",
-                    2: "Remplacements à intervalles fixes, souvent prématurés.",
+                    2: "Remplacements planifiés à intervalles fixes ; stock minimal pour les équipements critiques.",
                     3: "Stock de pièces critiques défini ; intervalles ajustés par l'expérience.",
                     4: "Remplacements selon l'état réel ; stock dimensionné selon la criticité.",
-                    5: "Remplacement au moment optimal à partir des prévisions ; durée de vie prolongée.",
+                    5: "Remplacements et achats programmés à partir des prévisions ; durée de vie prolongée.",
                 },
                 "actions": {
                     1: ("Constituer un stock minimal pour les équipements critiques ; planifier les remplacements récurrents.",
@@ -574,29 +745,51 @@ DIMENSIONS = [
                 },
             },
             {
-                "id": "Q15",
-                "titre": "Impact environnemental",
-                "texte": (
-                    "Les effets environnementaux de la maintenance et des défaillances "
-                    "(énergie, déchets, fuites, émissions) sont-ils suivis et pris en compte ?"
-                ),
-                "origine": "Carbon Footprint, Preventive Environmental Damage",
+                "id": "Q19",
+                "titre": "Énergie",
+                "texte": "Comment la consommation d'énergie des équipements est-elle suivie et prise en compte dans la maintenance ?",
+                "aide": None,
+                "origine": "Carbon Footprint",
                 "descripteurs": {
-                    1: "Non pris en compte.",
-                    2: "Pris en compte pour la seule conformité réglementaire.",
-                    3: "Quelques impacts suivis (déchets, énergie de certains équipements).",
-                    4: "Impacts suivis par indicateurs et intégrés aux décisions.",
-                    5: "Maintenance utilisée comme levier environnemental, avec objectifs et suivi.",
+                    1: "Non suivie.",
+                    2: "Suivie pour l'ensemble du site (factures), sans lien avec la maintenance.",
+                    3: "Mesurée sur les principaux équipements ; dérives repérées ponctuellement.",
+                    4: "Suivie par équipement ; une surconsommation déclenche une intervention de maintenance.",
+                    5: "Objectifs d'énergie et d'émissions fixés à la maintenance, avec suivi des gains.",
+                },
+                "actions": {
+                    1: ("Suivre la consommation d'énergie du site et repérer les équipements les plus consommateurs.",
+                        "Franciosi et al., 2018"),
+                    2: ("Mesurer la consommation des principaux équipements et repérer les dérives.",
+                        "Pech et al., 2021"),
+                    3: ("Suivre la consommation par équipement ; déclencher une intervention en cas de surconsommation.",
+                        "Pech et al., 2021 ; Hoffmann & Lasch, 2025"),
+                    4: ("Fixer à la maintenance des objectifs d'énergie et d'émissions ; suivre les gains.",
+                        "Franciosi et al., 2018"),
+                },
+            },
+            {
+                "id": "Q20",
+                "titre": "Prévention des atteintes à l'environnement",
+                "texte": "Comment la maintenance prévient-elle les atteintes à l'environnement (fuites, déchets, rejets) ?",
+                "aide": None,
+                "origine": "Preventive Environmental Damage",
+                "descripteurs": {
+                    1: "Non prise en compte.",
+                    2: "Respect des seules obligations réglementaires.",
+                    3: "Déchets de maintenance triés et suivis ; fuites réparées quand elles sont constatées.",
+                    4: "Risques environnementaux intégrés aux plans de maintenance (inspections des fuites, indicateurs).",
+                    5: "Risques de fuite ou de rejet anticipés grâce aux données ; objectifs environnementaux suivis.",
                 },
                 "actions": {
                     1: ("Recenser les obligations réglementaires liées à la maintenance (déchets, fluides, émissions).",
                         "Liyanage & Onyeme, 2023"),
-                    2: ("Suivre les déchets de maintenance et la consommation d'énergie des principaux équipements.",
+                    2: ("Trier et suivre les déchets de maintenance ; réparer les fuites dès qu'elles sont constatées.",
                         "Franciosi et al., 2018"),
-                    3: ("Suivre les impacts par des indicateurs et les intégrer aux décisions (dérives énergétiques, fuites).",
+                    3: ("Intégrer les risques environnementaux aux plans de maintenance (inspections des fuites, indicateurs).",
                         "Franciosi et al., 2018"),
-                    4: ("Fixer des objectifs environnementaux à la maintenance (énergie, émissions) et en suivre l'atteinte.",
-                        "Franciosi et al., 2018"),
+                    4: ("Anticiper les risques de fuite ou de rejet à partir des données ; fixer et suivre des objectifs environnementaux.",
+                        "Franciosi et al., 2018 ; Hoffmann & Lasch, 2025"),
                 },
             },
         ],
@@ -670,6 +863,13 @@ REFERENCES = [
     {"cle": "IEC, 2009",
      "apa": "International Electrotechnical Commission. (2009). Dependability management — Part 3-11: "
             "Application guide — Reliability centred maintenance (IEC 60300-3-11:2009)."},
+    {"cle": "IEC, 2018",
+     "apa": "International Electrotechnical Commission. (2018). Failure modes and effects analysis (FMEA and "
+            "FMECA) (IEC 60812:2018). https://webstore.iec.ch/publication/26359"},
+    {"cle": "ISO, 2003",
+     "apa": "International Organization for Standardization. (2003). Condition monitoring and diagnostics of "
+            "machines — Data processing, communication and presentation — Part 1: General guidelines "
+            "(ISO 13374-1:2003). https://www.iso.org/standard/21832.html"},
     {"cle": "Jardine et al., 2006",
      "apa": "Jardine, A. K. S., Lin, D., & Banjevic, D. (2006). A review on machinery diagnostics and "
             "prognostics implementing condition-based maintenance. Mechanical Systems and Signal Processing, "
