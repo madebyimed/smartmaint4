@@ -1,9 +1,35 @@
+[server]
+# Sert la police Space Grotesk depuis le dossier static/ (aucun appel à un service externe).
+enableStaticServing = true
+
 [theme]
 base = "light"
-primaryColor = "#257de0"
+primaryColor = "#004225"
+backgroundColor = "#F5F5F7"
+secondaryBackgroundColor = "#F7F8FA"
+textColor = "#14243A"
+linkColor = "#004225"
+linkUnderline = false
+greenColor = "#30A46C"
+orangeColor = "#E9A23B"
+font = "Space Grotesk, sans-serif"
+headingFont = "Space Grotesk, sans-serif"
+baseFontSize = 15
+headingFontWeights = 600
+baseRadius = "12px"
+buttonRadius = "14px"
+borderColor = "#E8EAF0"
+showWidgetBorder = true
+
+[[theme.fontFaces]]
+family = "Space Grotesk"
+url = "app/static/SpaceGrotesk-Variable.woff2"
+weight = "300 700"
+style = "normal"
 
 [client]
 toolbarMode = "minimal"
+showSidebarNavigation = false
 
 [browser]
 gatherUsageStats = false
